@@ -1,0 +1,9 @@
+@extends('layouts.admin')
+@section('title',$supplier?'Modifier fournisseur':'Nouveau fournisseur')
+@section('page-title',$supplier?'Modifier le fournisseur':'Nouveau fournisseur')
+@section('eyebrow','Approvisionnement')
+@section('content')
+<form method="POST" action="{{ $supplier?route('admin.suppliers.update',$supplier):route('admin.suppliers.store') }}" class="max-w-2xl space-y-5 rounded-xl border border-[#ded8cb] bg-white p-6">@csrf @if($supplier)@method('PUT')@endif
+<div class="grid gap-4 md:grid-cols-2"><label class="text-sm font-semibold">Nom *<input name="name" value="{{ old('name',$supplier?->name) }}" required class="mt-2 w-full rounded-lg border border-[#ddd6c8] px-4 py-3 font-normal"></label><label class="text-sm font-semibold">Téléphone<input name="phone" value="{{ old('phone',$supplier?->phone) }}" class="mt-2 w-full rounded-lg border border-[#ddd6c8] px-4 py-3 font-normal"></label><label class="text-sm font-semibold">Email<input type="email" name="email" value="{{ old('email',$supplier?->email) }}" class="mt-2 w-full rounded-lg border border-[#ddd6c8] px-4 py-3 font-normal"></label><label class="text-sm font-semibold">Statut<select name="status" class="mt-2 w-full rounded-lg border border-[#ddd6c8] px-4 py-3 font-normal"><option value="actif">Actif</option><option value="archive" @selected(old('status',$supplier?->status)==='archive')>Archivé</option></select></label></div><label class="block text-sm font-semibold">Adresse<input name="address" value="{{ old('address',$supplier?->address) }}" class="mt-2 w-full rounded-lg border border-[#ddd6c8] px-4 py-3 font-normal"></label><label class="block text-sm font-semibold">Notes<textarea name="notes" rows="3" class="mt-2 w-full rounded-lg border border-[#ddd6c8] px-4 py-3 font-normal">{{ old('notes',$supplier?->notes) }}</textarea></label><button class="rounded-lg bg-[#b37a1b] px-5 py-3 text-sm font-semibold text-white">Enregistrer</button>
+</form>
+@endsection

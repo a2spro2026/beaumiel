@@ -1,0 +1,20 @@
+@extends('layouts.admin')
+@section('title','Nouvel achat')
+@section('page-title','Nouvel achat')
+@section('eyebrow','Approvisionnement')
+@section('content')
+<form method="POST" action="{{ route('admin.purchases.store') }}" class="space-y-5">@csrf
+<section class="rounded-xl border border-[#ded8cb] bg-white p-5"><h2 class="font-['Fraunces'] text-lg font-bold">Fournisseur</h2><div class="mt-4 grid gap-4 md:grid-cols-3"><label class="text-sm font-semibold">Fournisseur *<select name="supplier_id" required class="mt-2 w-full rounded-lg border border-[#ddd6c8] px-4 py-3 font-normal"><option value="">Sélectionner</option>@foreach($suppliers as $supplier)<option value="{{ $supplier->id }}" @selected((string)old('supplier_id')===(string)$supplier->id)>{{ $supplier->name }}</option>@endforeach</select></label><label class="text-sm font-semibold">Date *<input type="date" name="purchase_date" required value="{{ old('purchase_date',today()->format('Y-m-d')) }}" class="mt-2 w-full rounded-lg border border-[#ddd6c8] px-4 py-3 font-normal"></label><label class="text-sm font-semibold">Référence<input name="reference" value="{{ old('reference') }}" class="mt-2 w-full rounded-lg border border-[#ddd6c8] px-4 py-3 font-normal"></label></div></section>
+<section class="rounded-xl border border-[#ded8cb] bg-white p-5"><div class="flex justify-between"><div><h2 class="font-['Fraunces'] text-lg font-bold">Lignes d’achat</h2><p class="text-xs text-stone-500">Cet achat sera enregistré en brouillon.</p></div><button type="button" id="add-line" class="rounded-lg border border-[#cfa552] px-3 py-2 text-sm font-semibold text-[#8a5b10]">+ Ligne</button></div><div id="lines" class="mt-4 space-y-3"></div><div class="mt-5 flex justify-end border-t border-[#eee8dd] pt-4"><span class="text-sm text-stone-500">Total estimé&nbsp;</span><strong id="grand-total">0,00 DH</strong></div></section>
+<label class="block rounded-xl border border-[#ded8cb] bg-white p-5 text-sm font-semibold">Notes<textarea name="notes" rows="3" class="mt-2 w-full rounded-lg border border-[#ddd6c8] px-4 py-3 font-normal">{{ old('notes') }}</textarea></label>
+<div class="flex gap-2"><button class="rounded-lg bg-[#b37a1b] px-5 py-3 text-sm font-semibold text-white">Enregistrer le brouillon</button><a href="{{ route('admin.purchases.index') }}" class="rounded-lg border border-[#ddd6c8] px-5 py-3 text-sm font-semibold">Annuler</a></div>
+</form>
+<template id="line-template"><div class="purchase-line grid gap-3 rounded-lg bg-[#f8f5ed] p-3 md:grid-cols-[2fr_1fr_1fr_auto]"><select data-field="product_format_id" required class="rounded-lg border border-[#ddd6c8] px-3 py-2 text-sm"><option value="">Produit / format</option>@foreach($formats as $format)<option value="{{ $format->id }}">{{ $format->product->name }} — {{ $format->label }}</option>@endforeach</select><input data-field="quantity" type="number" min="1" value="1" required placeholder="Quantité" class="rounded-lg border border-[#ddd6c8] px-3 py-2 text-sm"><input data-field="unit_cost" type="number" min="0" step="0.01" required placeholder="Prix d’achat" class="rounded-lg border border-[#ddd6c8] px-3 py-2 text-sm"><button type="button" class="remove rounded-lg px-3 text-red-700">Supprimer</button></div></template>
+@endsection
+@push('scripts')<script>
+(() => { const box=document.getElementById('lines'), tpl=document.getElementById('line-template');
+const reindex=()=>{[...box.children].forEach((row,i)=>row.querySelectorAll('[data-field]').forEach(el=>el.name=`items[${i}][${el.dataset.field}]`));};
+const total=()=>{let v=0;box.querySelectorAll('.purchase-line').forEach(r=>v+=(Number(r.querySelector('[data-field="quantity"]').value)||0)*(Number(r.querySelector('[data-field="unit_cost"]').value)||0));document.getElementById('grand-total').textContent=v.toLocaleString('fr-FR',{minimumFractionDigits:2})+' DH';};
+const add=()=>{const row=tpl.content.firstElementChild.cloneNode(true);row.querySelector('.remove').onclick=()=>{row.remove();reindex();total();};row.addEventListener('input',total);box.appendChild(row);reindex();};
+document.getElementById('add-line').onclick=add;add();})();
+</script>@endpush
